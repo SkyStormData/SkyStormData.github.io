@@ -1,10 +1,10 @@
 {
   "name": "skystorm-chatty-site",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Standalone Chatty-01 weather research desk",
+  "description": "SkyStorm Data connected weather website and Chatty-01 research assistant",
   "scripts": {
-    "start": "node server.cjs"
+    "start": "node server.js"
   },
   "engines": {
     "node": ">=18"

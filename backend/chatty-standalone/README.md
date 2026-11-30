@@ -1,18 +1,18 @@
-# Chatty-01 standalone weather research desk
+# Chatty-01 Connected Weather Desk
 
-This standalone Node.js app serves the supplied Chatty desk UI and provides `/api/chat` using live NWS alerts, SPC outlook attributes, and the OpenAI Responses API. It is intentionally kept separate from the existing static GitHub Pages homepage and Python backend.
+This standalone Node.js 18+ application serves a full weather research desk and API. It collects NWS active alerts for the configured coverage states, NWS point/hourly forecast near Paoli, Indiana, SPC Day 1–8 outlook layers, and CPC 6–10 and 8–14 day outlook layers. The data refreshes every five minutes and can be manually refreshed. Chatty uses only the collected data for AI responses.
 
 ## Run locally
-
-Requires Node.js 18 or newer.
 
 ```sh
 cd backend/chatty-standalone
 cp .env.example .env
-# Edit .env and set OPENAI_API_KEY and NWS_CONTACT.
+# Set OPENAI_API_KEY privately and replace NWS_CONTACT with a valid contact.
 npm start
 ```
 
-Open `http://localhost:3000`. The health check is at `/health`. To use the original Chatty image, place a PNG named `chatty-01.png` beside `server.cjs`; alternatively set `CHATTY_IMAGE` to an externally hosted HTTPS image URL. The built-in fallback appears if the image is not installed.
+Open `http://localhost:3000`. The health check is `/health`; weather feeds are at `/api/outlooks`; manual refresh is `POST /api/refresh`; Chatty is `POST /api/chat`.
 
-Keep `.env` private and never put `OPENAI_API_KEY` in browser code. Configure deployment secrets in the hosting provider. Configure a real contact in `NWS_CONTACT` for NWS requests. The server applies a simple per-IP in-memory chat limit; configure platform-level abuse protection and cost controls before public deployment. Feed failures are reported as unavailable; they must not be interpreted as no risk. Always follow official NWS alerts and local emergency instructions.
+To show the original character image, put `chatty-01.png` beside `server.js`, or set `CHATTERY_IMAGE` to an image path on the server. Never commit `.env` or expose `OPENAI_API_KEY` in browser code.
+
+Set `ALLOWED_ORIGIN` to comma-separated trusted website origins when cross-origin access is needed. Same-origin requests are permitted automatically. Configure a real NWS contact, secrets, HTTPS, platform-level rate limiting, and cost monitoring before public deployment. The in-memory per-IP limiter is basic and resets on restart. The SPC/CPC map services are not time-enabled; retrieved data may not represent the newest issued outlook, so verify product issue and valid periods before sharing conclusions. Follow official NWS warnings and emergency instructions.
