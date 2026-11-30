@@ -3,114 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f8fc">
-  <meta name="description" content="SkyStorm Data Atmospheric Awareness, Research & Media">
-  <title>SkyStorm Data | Atmospheric Awareness, Research &amp; Media</title>
+  <meta name="theme-color" content="#10243d">
+  <meta name="description" content="SkyStorm Data atmospheric awareness, research, live weather alerts and radar for Southern Indiana and the Ohio Valley.">
+  <title>SkyStorm Data | Atmospheric Awareness</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="header">
-    <a class="brand" href="#home" aria-label="SkyStorm Data home">
-      <span class="mark" aria-hidden="true">SD</span>
-      <span><b>SKYSTORM DATA</b><small>ATMOSPHERIC AWARENESS • RESEARCH • MEDIA</small></span>
-    </a>
-    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open navigation">☰</button>
-    <nav id="nav" aria-label="Main navigation">
-      <a class="active" href="#home">Home</a>
-      <a href="#radar">Radar</a>
-      <a href="#data">Data</a>
-      <a href="#stream">Stream</a>
-      <a href="#store">Store</a>
-      <a href="#about">About</a>
-    </nav>
-  </header>
-
-  <main id="main">
-    <section class="hero wrap" id="home" aria-labelledby="hero-title">
-      <div>
-        <p class="eyebrow">OHIO VALLEY • ATMOSPHERIC MONITORING</p>
-        <h1 id="hero-title">Weather awareness.<br><span>Built on real data.</span></h1>
-        <p class="lede">Independent atmospheric discussion, field observations and research serving Southern Indiana and the Ohio Valley.</p>
-        <div class="actions">
-          <a class="btn primary" href="#discussion">Explore the discussion</a>
-          <a class="btn" href="#radar">View the network</a>
-        </div>
-        <p class="note">● Homepage foundation • Live data connections pending</p>
-      </div>
-
-      <section class="chatty" aria-labelledby="chatty-title">
-        <div class="portrait">
-          <img src="assets/chatty-01.png" alt="Chatty-01 weather presenter" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
-          <div class="placeholder" aria-hidden="true"><b>CHATTY</b><small>01 • WEATHER BOT</small></div>
-        </div>
-        <div class="chatbody">
-          <div class="chathead">
-            <div><p class="eyebrow">YOUR SKYSTORM PRESENTER</p><h2 id="chatty-title">Chatty-01</h2></div>
-            <span class="eye" id="eye" role="img" aria-label="Normal monitoring status"></span>
-          </div>
-          <p id="chatline">Hey there! I'm Chatty. I'll keep you up to speed with verified weather information and atmospheric discussions.</p>
-          <div class="actions"><button class="btn primary" id="speak" type="button">▶ Hear Chatty</button><button class="btn" id="stop" type="button">■ Stop</button></div>
-          <small>Audio is optional and starts only when you press Play.</small>
-        </div>
-      </section>
-    </section>
-
-    <section class="wrap status" aria-label="Network status">
-      <div><small>NETWORK</small><b>Foundation build</b></div>
-      <div><small>COVERAGE</small><b>Ohio Valley</b></div>
-      <div><small>LOCAL FOCUS</small><b>Southern Indiana</b></div>
-      <div><small>ALERT STATE</small><b id="alertstatus">No active SkyStorm Alert configured</b></div>
-    </section>
-
-    <section class="wrap section" id="discussion" aria-labelledby="discussion-title">
-      <div class="heading">
-        <div><p class="eyebrow">THE WEATHER DESK</p><h2 id="discussion-title">Atmospheric discussion</h2></div>
-        <span class="tag">DATA CONNECTION PENDING</span>
-      </div>
-      <div class="two">
-        <article class="panel">
-          <h3>What's happening in the atmosphere?</h3>
-          <p>This space is reserved for the latest SkyStorm Data discussion. Observations, model guidance, valid times and uncertainty will be identified separately before any live briefing is published.</p>
-          <p class="notice">No current conditions or forecast values are displayed until verified data sources are connected.</p>
-        </article>
-        <article class="panel alert">
-          <div class="between"><p class="eyebrow">SKYSTORM ALERT CENTER</p><span class="pill" id="pill">MONITORING</span></div>
-          <h3 id="alerttitle">Monitoring the atmosphere</h3>
-          <p id="alertcopy">A possibility in model guidance is not an active alert. Official SkyStorm Alert status appears here only after verification and activation.</p>
-          <small>SPC outlooks will include valid dates, source details and official products.</small>
-        </article>
+<header>
+  <a class="brand" href="#home" aria-label="SkyStorm Data home"><b aria-hidden="true">SD</b><span><strong>SKYSTORM DATA</strong><small>ATMOSPHERIC AWARENESS • RESEARCH • MEDIA</small></span></a>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open navigation">☰</button>
+  <nav id="nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#radar">Radar</a><a href="#spc">SPC Outlook</a><a href="#chatty">Chatty AI</a><a href="#about">About</a></nav>
+</header>
+<main id="home">
+  <section class="hero wrap">
+    <div><p class="eyebrow">OHIO VALLEY • ATMOSPHERIC MONITORING</p><h1>Weather awareness.<br><em>Built on real data.</em></h1><p class="lede">Independent atmospheric discussion, field observations and research serving Southern Indiana and the Ohio Valley.</p><a class="btn" href="#radar">Open radar desk</a></div>
+    <section class="chatty" id="chatty" aria-labelledby="chatty-title">
+      <div class="portrait"><img src="assets/chatty-01.png" alt="Chatty-01 weather presenter" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><div class="placeholder" aria-hidden="true">CHATTY-01<small>SKYSTORM DATA WEATHER BOT</small></div></div>
+      <div class="inside"><div class="between"><div><p class="eyebrow">YOUR WEATHER DESK COMPANION</p><h2 id="chatty-title">Chatty-01</h2></div><i id="eyes" role="img" aria-label="Monitoring status"></i></div>
+        <p id="brief">Hey there! I'm Chatty. Ask me about a location, active warnings or the Storm Prediction Center outlook.</p>
+        <div class="actions"><button class="btn" id="speak" type="button">▶ Hear Chatty</button><button class="btn secondary" id="stop" type="button">■ Stop</button><label for="voice">Voice <select id="voice"><option value="auto">Best available voice</option></select></label></div>
+        <small>Audio is optional. Press play when you want to hear me.</small>
       </div>
     </section>
-
-    <section class="wrap section" id="radar" aria-labelledby="radar-title">
-      <div class="heading">
-        <div><p class="eyebrow">OBSERVE</p><h2 id="radar-title">Radar &amp; atmospheric data</h2></div>
-        <a href="#data">Explore data →</a>
-      </div>
-      <div class="tiles">
-        <article class="panel"><div class="symbol" aria-hidden="true">◉</div><h3>Radar</h3><p>Reflectivity, velocity and dual-polarization products with source and timestamp labels.</p><span class="tag">INTEGRATION PLANNED</span></article>
-        <article class="panel" id="data"><div class="symbol" aria-hidden="true">⌁</div><h3>Field observations</h3><p>Surface and mobile observations from the SkyStorm instrument network.</p><span class="tag">NETWORK BUILDOUT</span></article>
-        <article class="panel" id="stream"><div class="symbol" aria-hidden="true">▣</div><h3>Live stream</h3><p>Weather desk coverage, model discussions and field-network updates.</p><span class="tag">COMING ONLINE</span></article>
-      </div>
-    </section>
-
-    <section class="wrap about" id="about" aria-labelledby="about-title">
-      <div><p class="eyebrow">INDEPENDENT WEATHER RESEARCH</p><h2 id="about-title">Clarity first. Data always.</h2></div>
-      <p>SkyStorm Data Atmospheric Awareness, Research &amp; Media LLC brings together atmospheric discussion, field observations, research and weather media. We communicate what the data supports, what remains uncertain and when conditions change.</p>
-    </section>
-
-    <section class="wrap store" id="store" aria-labelledby="store-title">
-      <div><p class="eyebrow">SUPPORT THE WORK</p><h2 id="store-title">SkyStorm Store</h2><p>Official merchandise and support options will appear here as they become available.</p></div>
-      <span class="tag">COMING SOON</span>
-    </section>
-  </main>
-
-  <footer>
-    <div class="brand"><span class="mark" aria-hidden="true">SD</span><span><b>SKYSTORM DATA</b><small>ATMOSPHERIC AWARENESS • RESEARCH • MEDIA</small></span></div>
-    <p>Weather discussions are informational and do not replace official warnings or emergency instructions.</p>
-    <small>© <span id="year"></span> SkyStorm Data. All rights reserved.</small>
-  </footer>
-  <script src="app.js"></script>
+  </section>
+  <div class="ticker wrap" role="status" aria-live="polite"><b>SKYSTORM DESK</b><span id="ticker">Checking official weather information…</span><small id="updated">Waiting for update</small></div>
+  <section class="wrap section" id="radar" aria-labelledby="radar-title"><div class="between section-head"><div><p class="eyebrow">LIVE WEATHER OPERATIONS</p><h2 id="radar-title">Ohio Valley radar &amp; warnings</h2><p class="muted">NOAA MRMS base reflectivity with active NWS alert polygons.</p></div><button class="btn" id="refresh" type="button">↻ Refresh alerts</button></div>
+    <div class="mapgrid"><div class="map-panel"><div id="map" role="region" aria-label="Map showing radar and active weather alerts"></div></div><aside class="panel"><p class="eyebrow">OFFICIAL NWS ALERTS</p><h3>Active alerts</h3><div id="alerts" aria-live="polite">Loading active alerts…</div><small>Alert areas and affected-area text come from the NWS. Follow the full official warning.</small></aside></div>
+    <p class="muted attribution">Radar imagery and map tiles are provided by NOAA, Esri, and OpenStreetMap. Radar service updates approximately every five minutes; the alert feed is checked every minute.</p>
+  </section>
+  <section class="wrap section" id="spc" aria-labelledby="spc-title"><p class="eyebrow">STORM PREDICTION CENTER</p><h2 id="spc-title">SPC convective outlook</h2><div class="twocol"><article class="panel"><h3>Official outlook products</h3><p>Review the official categorical, tornado, wind and hail outlooks, including valid dates and legends. This page links to SPC products rather than estimating or reproducing risk values.</p><a href="https://www.spc.noaa.gov/products/outlook/" target="_blank" rel="noopener noreferrer">Open official SPC outlooks ↗</a></article><article class="panel"><h3>Chatty's SPC briefing</h3><p id="spcbrief">I'll summarize official outlook information when a verified SPC feed is connected. No guessed percentages.</p><button class="btn" id="readspc" type="button">▶ Read briefing</button></article></div></section>
+  <section class="wrap section" id="ask" aria-labelledby="ask-title"><p class="eyebrow">ASK THE WEATHER BOT</p><h2 id="ask-title">Chat with Chatty</h2><p class="muted">Ask about a city, county or region. Live AI answers require the secure server connection.</p><div class="panel chatbox"><div id="messages" aria-live="polite"><p><b>Chatty-01:</b> Which area are we checking? Ask about warnings, expected conditions or the SPC outlook.</p></div><form id="chatform"><label class="visually-hidden" for="question">Your weather question</label><input id="question" placeholder="Ask about Paoli, Orange County, Louisville…" maxlength="500" required><button class="btn" type="submit">Ask Chatty</button></form><small id="hint">Chat interface ready. Secure AI backend not connected yet.</small></div></section>
+  <section class="wrap about" id="about"><div><p class="eyebrow">INDEPENDENT WEATHER RESEARCH</p><h2>Clarity first. Data always.</h2></div><p>SkyStorm Data Atmospheric Awareness, Research &amp; Media LLC brings together atmospheric discussion, field observations, research and weather media. We communicate what the data support and what remains uncertain.</p></section>
+</main>
+<footer>SKYSTORM DATA • Weather discussions do not replace official warnings or emergency instructions. <a href="alerts.html">Open alerts dashboard</a></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/esri-leaflet@3.0.15/dist/esri-leaflet.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
