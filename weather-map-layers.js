@@ -196,7 +196,7 @@ function setupHRHDRRLens(map) {
     return layer;
   }
 
-  function showProducts(site) {
+  function showProduct(site) {
     if (radarId !== site) {
       velocityLayer?.remove();
       ccLayer?.remove();
@@ -249,7 +249,7 @@ function setupHRHDRRLens(map) {
         if (sequence !== lookupSequence || !active) return;
         const products = new Set((catalog.products || []).map(product => String(product.id).toUpperCase()));
         if (products.has(selectedProduct)) {
-          showProducts(site.id);
+          showProduct(site.id);
           return;
         }
       }
@@ -309,11 +309,15 @@ function setupHRHDRRLens(map) {
     ccToggle.setAttribute('aria-pressed', String(product === 'N0C'));
     velocityLayer?.remove();
     ccLayer?.remove();
-    if (!active) return;
+    const label = product === 'N0U' ? 'base velocity' : 'correlation coefficient';
+    if (!active) {
+      setStatus(`${label} selected. Turn on HRHDRR and click the map to scan.`);
+      return;
+    }
     if (marker) {
       findRadar(marker.getLatLng());
     } else {
-      setStatus(`Click the map to scan with ${product === 'N0U' ? 'base velocity' : 'correlation coefficient'}.`);
+      setStatus(`Click the map to scan with ${label}.`);
     }
   }
 
@@ -330,7 +334,7 @@ function setupHRHDRRLens(map) {
     if (marker) {
       marker.addTo(map);
       if (radarId && (selectedProduct === 'N0U' ? velocityLayer : ccLayer)) {
-        showProducts(radarId);
+        showProduct(radarId);
       } else {
         findRadar(marker.getLatLng());
       }
