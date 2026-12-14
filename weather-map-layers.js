@@ -9,6 +9,7 @@ function setupWeatherMapLayers(map, warnings) {
   map.getPane('placesPane').style.zIndex = '390';
 
   setupHRHDRRLens(map);
+  setupRadarFullscreen(map);
 
   const satellite = L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -78,10 +79,45 @@ function setupWeatherMapLayers(map, warnings) {
   });
 }
 
+function setupRadarFullscreen(map) {
+  const section = document.querySelector('#radar');
+  const button = document.querySelector('#radar-fullscreen');
+  const status = document.querySelector('#radar-fullscreen-status');
+  if (!section || !button || !status) return;
+
+  if (!section.requestFullscreen || !document.exitFullscreen) {
+    button.disabled = true;
+    status.textContent = 'Fullscreen is not supported by this browser.';
+    return;
+  }
+
+  button.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement === section) {
+        await document.exitFullscreen();
+      } else {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        await section.requestFullscreen();
+      }
+    } catch (error) {
+      status.textContent = `Unable to change fullscreen mode: ${error.message}`;
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    const isFullscreen = document.fullscreenElement === section;
+    button.setAttribute('aria-pressed', String(isFullscreen));
+    button.textContent = isFullscreen ? 'Exit full screen' : 'Full screen radar';
+    window.setTimeout(() => map.invalidateSize(), 100);
+  });
+}
+
 function setupHRHDRRLens(map) {
   const toggle = document.querySelector('#hrhdrr-toggle');
   const status = document.querySelector('#hrhdrr-status');
-  if (!toggle || !status) return;
+  const velocityToggle = document.querySelector('#hrhdrr-velocity-toggle');
+  const ccToggle = document.querySelector('#hrhdrr-cc-toggle');
+  if (!toggle || !status || !velocityToggle || !ccToggle) return;
 
   const velocityPane = map.getPane('hrhdrrVelocityPane');
   const ccPane = map.getPane('hrhdrrCcPane');
@@ -91,6 +127,7 @@ function setupHRHDRRLens(map) {
   let velocityLayer;
   let ccLayer;
   let radarId;
+  let selectedProduct = 'N0U';
   let active = false;
   let lookupSequence = 0;
 
@@ -152,7 +189,7 @@ function setupHRHDRRLens(map) {
       pane
     });
     layer.once('tileerror', () => {
-      if (active && radarId === site) {
+      if (active && radarId === site && product === selectedProduct) {
         setStatus(`HRHDRR ${label.toLowerCase()} tiles are unavailable for ${site}.`);
       }
     });
@@ -160,24 +197,35 @@ function setupHRHDRRLens(map) {
   }
 
   function showProducts(site) {
-    if (radarId !== site || !velocityLayer || !ccLayer) {
+    if (radarId !== site) {
       velocityLayer?.remove();
       ccLayer?.remove();
       radarId = site;
+      velocityLayer = undefined;
+      ccLayer = undefined;
+    }
+    if (selectedProduct === 'N0U' && !velocityLayer) {
       velocityLayer = makeProductLayer(site, 'N0U', 'hrhdrrVelocityPane', 0.78, 'Base velocity');
+    } else if (selectedProduct === 'N0C' && !ccLayer) {
       ccLayer = makeProductLayer(site, 'N0C', 'hrhdrrCcPane', 0.38, 'Correlation coefficient');
     }
-    velocityLayer.addTo(map);
-    ccLayer.addTo(map);
+    velocityLayer?.remove();
+    ccLayer?.remove();
+    const layer = selectedProduct === 'N0U' ? velocityLayer : ccLayer;
+    layer.addTo(map);
     updateTileBounds();
     setMask();
-    setStatus(`HRHDRR showing ${site}: base velocity with correlation coefficient at 38% opacity. Drag the lens to move it.`);
+    const label = selectedProduct === 'N0U' ? 'base velocity' : 'correlation coefficient';
+    setStatus(`HRHDRR showing ${site} ${label} only. Drag the lens to move it.`);
   }
 
   async function findRadar(latlng) {
     const sequence = ++lookupSequence;
+    velocityLayer?.remove();
+    ccLayer?.remove();
     setMask(false);
-    setStatus('Finding the nearest NEXRAD site with both HRHDRR products…');
+    const label = selectedProduct === 'N0U' ? 'base velocity' : 'correlation coefficient';
+    setStatus(`Finding the nearest NEXRAD site with ${label}…`);
 
     try {
       const start = `${new Date().toISOString().slice(0, 16)}Z`;
@@ -200,12 +248,12 @@ function setupHRHDRRLens(map) {
         });
         if (sequence !== lookupSequence || !active) return;
         const products = new Set((catalog.products || []).map(product => String(product.id).toUpperCase()));
-        if (products.has('N0U') && products.has('N0C')) {
+        if (products.has(selectedProduct)) {
           showProducts(site.id);
           return;
         }
       }
-      throw new Error('No nearby NEXRAD site has both base velocity (N0U) and correlation coefficient (N0C) available.');
+      throw new Error(`No nearby NEXRAD site has ${label} (${selectedProduct}) available.`);
     } catch (error) {
       if (sequence !== lookupSequence || !active) return;
       const reason = error.name === 'AbortError' ? 'IEM did not respond within 12 seconds.' : error.message;
@@ -254,6 +302,24 @@ function setupHRHDRRLens(map) {
     setStatus('HRHDRR magnifier is off.');
   }
 
+  function selectProduct(product) {
+    if (selectedProduct === product) return;
+    selectedProduct = product;
+    velocityToggle.setAttribute('aria-pressed', String(product === 'N0U'));
+    ccToggle.setAttribute('aria-pressed', String(product === 'N0C'));
+    velocityLayer?.remove();
+    ccLayer?.remove();
+    if (!active) return;
+    if (marker) {
+      findRadar(marker.getLatLng());
+    } else {
+      setStatus(`Click the map to scan with ${product === 'N0U' ? 'base velocity' : 'correlation coefficient'}.`);
+    }
+  }
+
+  velocityToggle.addEventListener('click', () => selectProduct('N0U'));
+  ccToggle.addEventListener('click', () => selectProduct('N0C'));
+
   toggle.addEventListener('click', () => {
     if (active) {
       disable();
@@ -263,7 +329,7 @@ function setupHRHDRRLens(map) {
     toggle.setAttribute('aria-pressed', 'true');
     if (marker) {
       marker.addTo(map);
-      if (radarId && velocityLayer && ccLayer) {
+      if (radarId && (selectedProduct === 'N0U' ? velocityLayer : ccLayer)) {
         showProducts(radarId);
       } else {
         findRadar(marker.getLatLng());
