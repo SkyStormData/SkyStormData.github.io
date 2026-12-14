@@ -1,0 +1,17 @@
+.map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.location-status {
+  margin: 8px 0 0;
+  color: #617286;
+  font-size: 11px;
+}
+
+.forecast-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
