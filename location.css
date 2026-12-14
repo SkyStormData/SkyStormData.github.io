@@ -15,3 +15,33 @@
   align-items: center;
   gap: 6px;
 }
+
+.location-marker-icon {
+  border: 0;
+  background: transparent;
+}
+
+.location-bearing {
+  position: absolute;
+  top: 0;
+  left: 11px;
+  width: 14px;
+  height: 20px;
+  background: #126fc1;
+  clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%);
+  filter: drop-shadow(0 1px 2px #172a3a99);
+  transform: rotate(var(--heading, 0deg));
+  transform-origin: 50% 18px;
+}
+
+.location-dot {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1687ed;
+  box-shadow: 0 1px 4px #172a3a99;
+}

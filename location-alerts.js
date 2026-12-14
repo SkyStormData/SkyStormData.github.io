@@ -138,11 +138,50 @@ function setupLocationFollowing(map, monitor, announce) {
   let marker = null;
   let accuracyCircle = null;
   let latestWarnings = [];
+  let heading = 0;
+  let previousPoint = null;
+
+  function distanceMeters(first, second) {
+    const radians = value => value * Math.PI / 180;
+    const latitudeDelta = radians(second.latitude - first.latitude);
+    const longitudeDelta = radians(second.longitude - first.longitude);
+    const latitude1 = radians(first.latitude);
+    const latitude2 = radians(second.latitude);
+    const haversine = Math.sin(latitudeDelta / 2) ** 2
+      + Math.cos(latitude1) * Math.cos(latitude2) * Math.sin(longitudeDelta / 2) ** 2;
+    return 6_371_000 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+  }
+
+  function bearingDegrees(first, second) {
+    const radians = value => value * Math.PI / 180;
+    const latitude1 = radians(first.latitude);
+    const latitude2 = radians(second.latitude);
+    const longitudeDelta = radians(second.longitude - first.longitude);
+    const y = Math.sin(longitudeDelta) * Math.cos(latitude2);
+    const x = Math.cos(latitude1) * Math.sin(latitude2)
+      - Math.sin(latitude1) * Math.cos(latitude2) * Math.cos(longitudeDelta);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+
+  function updateHeading(position) {
+    const { coords } = position;
+    if (Number.isFinite(coords.heading) && (!Number.isFinite(coords.speed) || coords.speed > 0.5)) {
+      heading = (coords.heading + 360) % 360;
+    } else if (previousPoint) {
+      const moved = distanceMeters(previousPoint, currentPoint);
+      const minimumMovement = Math.max(5, (Number.isFinite(coords.accuracy) ? coords.accuracy : 0) * 0.35);
+      if (moved >= minimumMovement) heading = bearingDegrees(previousPoint, currentPoint);
+    }
+    previousPoint = currentPoint;
+    marker.getElement()?.style.setProperty('--heading', `${heading}deg`);
+  }
 
   function stopFollowing() {
     if (watchId !== null) navigator.geolocation.clearWatch(watchId);
     watchId = null;
     currentPoint = null;
+    previousPoint = null;
+    heading = 0;
     monitor.reset();
     if (marker) map.removeLayer(marker);
     if (accuracyCircle) map.removeLayer(accuracyCircle);
@@ -163,21 +202,24 @@ function setupLocationFollowing(map, monitor, announce) {
         weight: 1,
         interactive: false
       }).addTo(map);
-      marker = L.circleMarker([latitude, longitude], {
-        radius: 8,
-        color: '#fff',
-        weight: 3,
-        fillColor: '#2876b9',
-        fillOpacity: 1
-      }).bindTooltip('Your location').addTo(map);
+      marker = L.marker([latitude, longitude], {
+        icon: L.divIcon({
+          className: 'location-marker-icon',
+          html: '<span class="location-bearing" aria-hidden="true"></span><span class="location-dot" aria-hidden="true"></span>',
+          iconSize: [36, 36],
+          iconAnchor: [18, 18]
+        }),
+        zIndexOffset: 1000
+      }).bindTooltip('Your location and direction').addTo(map);
     } else {
       accuracyCircle.setLatLng([latitude, longitude]);
       marker.setLatLng([latitude, longitude]);
     }
 
+    updateHeading(position);
     accuracyCircle.setRadius(Number.isFinite(accuracy) ? Math.max(0, accuracy) : 0);
     map.setView([latitude, longitude], Math.max(map.getZoom(), 9), { animate: false });
-    status.textContent = 'Following your location on this device. It is not shared with other visitors.';
+    status.textContent = 'Following your location on this device. The blue dot marks you; the arrow shows your direction. Not shared with other visitors.';
     monitor.update(currentPoint, latestWarnings);
   }
 
