@@ -1,0 +1,113 @@
+.stream-card {
+  max-width: 900px;
+  margin: 24px auto 16px;
+  overflow: hidden;
+  border: 1px solid #dce5ee;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 30px #10243d12;
+}
+
+.stream-stage {
+  position: relative;
+  display: grid;
+  min-height: 260px;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  overflow: hidden;
+  background: #091626;
+  color: #fff;
+}
+
+.stream-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stream-stage video[hidden],
+.stream-placeholder[hidden],
+.stream-badge[hidden] {
+  display: none;
+}
+
+.stream-placeholder {
+  padding: 24px;
+  text-align: center;
+}
+
+.stream-placeholder p {
+  margin: 12px 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.stream-placeholder small {
+  color: #c8d6e5;
+}
+
+.camera-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto;
+  place-items: center;
+  border: 2px solid #8fc7f5;
+  border-radius: 50%;
+  color: #8fc7f5;
+  font-size: 20px;
+}
+
+.stream-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 6px 10px;
+  border: 1px solid #ffffff66;
+  border-radius: 4px;
+  background: #10243dcc;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.stream-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px;
+}
+
+.stream-controls #stream-status {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  color: #46596d;
+  font-size: 13px;
+}
+
+.stream-notice {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  border-left: 4px solid #2876b9;
+  border-radius: 5px;
+  background: #e8f3fc;
+  color: #10243d;
+}
+
+.stream-notice p {
+  margin: 5px 0 0;
+  font-size: 13px;
+}
+
+@media (max-width: 620px) {
+  .stream-stage {
+    min-height: 0;
+  }
+
+  .stream-controls .button {
+    flex: 1;
+  }
+}
