@@ -1,0 +1,237 @@
+.install-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#install-status {
+  max-width: 190px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.forecast-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 14px;
+}
+
+.forecast-search,
+.forecast-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.forecast-search input,
+.forecast-choice select {
+  min-width: 220px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+
+.forecast-choice {
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+
+.forecast-choice label {
+  font-size: 12px;
+}
+
+.forecast-status {
+  min-height: 1.5em;
+  margin: 8px 0;
+}
+
+.forecast-current {
+  padding: 24px;
+  border-radius: 9px;
+  background: linear-gradient(120deg, var(--navy), #1d5277);
+  color: white;
+}
+
+.forecast-current-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.forecast-day-label {
+  margin: 0 0 8px;
+  color: #d7e8f5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.forecast-current h3 {
+  margin: 0;
+  color: white;
+  font-size: 22px;
+}
+
+.current-weather-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+}
+
+.weather-icon {
+  font-size: 42px;
+  line-height: 1;
+}
+
+.current-temperature {
+  font-size: clamp(42px, 7vw, 66px);
+  line-height: 1;
+}
+
+.weather-description,
+.forecast-high-low {
+  margin: 5px 0;
+}
+
+.forecast-current small {
+  color: #d7e8f5;
+}
+
+.current-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.current-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 70px;
+  justify-content: center;
+  padding: 12px;
+  border: 1px solid #ffffff3d;
+  border-radius: 7px;
+  background: #ffffff12;
+}
+
+.current-details span {
+  color: #d7e8f5;
+  font-size: 11px;
+}
+
+.current-details strong {
+  font-size: 17px;
+}
+
+.forecast-days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.forecast-day {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+}
+
+.forecast-day h3 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 15px;
+}
+
+.forecast-day .weather-icon {
+  display: block;
+  margin: 13px 0;
+}
+
+.forecast-day p {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.forecast-day .day-high-low {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.forecast-attribution {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.forecast-attribution a {
+  text-decoration: underline;
+}
+
+.forecast-current[hidden],
+.forecast-days[hidden],
+.forecast-choice[hidden] {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  header {
+    flex-wrap: wrap;
+  }
+
+  .install-control {
+    margin-left: auto;
+  }
+
+  .forecast-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .forecast-search {
+    width: 100%;
+  }
+
+  .forecast-search input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .forecast-current {
+    padding: 18px;
+  }
+
+  .forecast-current-main {
+    grid-template-columns: 1fr;
+  }
+
+  .forecast-days {
+    grid-template-columns: 1fr;
+  }
+
+  .forecast-choice {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .forecast-choice select,
+  .forecast-choice button {
+    width: 100%;
+  }
+
+  #install-status {
+    max-width: 150px;
+  }
+}
