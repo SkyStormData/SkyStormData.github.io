@@ -34,6 +34,7 @@
       <div class="toolbar">
         <label for="hrrr-lead">HRRR forecast lead</label>
         <select id="hrrr-lead"><option value="60" selected>+1 hour</option><option value="120">+2 hours</option><option value="180">+3 hours</option><option value="360">+6 hours</option><option value="720">+12 hours</option><option value="1080">+18 hours</option></select>
+        <button class="button hrhdrr-toggle" id="hrhdrr-toggle" type="button" aria-pressed="false">HRHDRR Magnifier</button>
         <button class="button" id="follow-location" type="button">Follow my location</button>
         <button class="button primary" id="refresh" type="button">Refresh alerts</button>
         <label for="voice">Voice</label><select id="voice"><option value="auto">Automatic</option></select>
@@ -42,6 +43,7 @@
         <span id="updated" role="status" aria-live="polite">Checking alerts…</span>
       </div>
       <p class="location-status" id="location-status" role="status" aria-live="polite">Location follow is off. Your location is not shared with other visitors.</p>
+      <p class="location-status hrhdrr-status" id="hrhdrr-status" role="status" aria-live="polite">Turn on HRHDRR, then click the map to place the velocity + CC lens. Drag the lens to move it.</p>
     </section>
     <p class="ticker" id="ticker" aria-live="polite">Loading National Weather Service alerts…</p>
     <section class="layout" aria-label="Weather alerts dashboard">
