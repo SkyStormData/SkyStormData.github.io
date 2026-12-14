@@ -1,8 +1,14 @@
 function setupWeatherMapLayers(map, warnings) {
   map.createPane('radarPane');
   map.getPane('radarPane').style.zIndex = '350';
+  map.createPane('hrhdrrVelocityPane');
+  map.getPane('hrhdrrVelocityPane').style.zIndex = '360';
+  map.createPane('hrhdrrCcPane');
+  map.getPane('hrhdrrCcPane').style.zIndex = '370';
   map.createPane('placesPane');
   map.getPane('placesPane').style.zIndex = '390';
+
+  setupHRHDRRLens(map);
 
   const satellite = L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -70,4 +76,206 @@ function setupWeatherMapLayers(map, warnings) {
     if (!Number.isInteger(lead) || lead < 0 || lead > 1080) return;
     hrrr.setParams({ layers: `refd_${String(lead).padStart(4, '0')}` });
   });
+}
+
+function setupHRHDRRLens(map) {
+  const toggle = document.querySelector('#hrhdrr-toggle');
+  const status = document.querySelector('#hrhdrr-status');
+  if (!toggle || !status) return;
+
+  const velocityPane = map.getPane('hrhdrrVelocityPane');
+  const ccPane = map.getPane('hrhdrrCcPane');
+  const radius = 78;
+  const emptyMask = 'circle(0px at 0px 0px)';
+  let marker;
+  let velocityLayer;
+  let ccLayer;
+  let radarId;
+  let active = false;
+  let lookupSequence = 0;
+
+  function setMask(visible = true) {
+    let mask = emptyMask;
+    if (visible && active && marker) {
+      const point = map.latLngToLayerPoint(marker.getLatLng());
+      mask = `circle(${radius}px at ${Math.round(point.x)}px ${Math.round(point.y)}px)`;
+    }
+    [velocityPane, ccPane].forEach(pane => {
+      pane.style.clipPath = mask;
+      pane.style.webkitClipPath = mask;
+    });
+  }
+
+  function getLensBounds() {
+    const point = map.latLngToContainerPoint(marker.getLatLng());
+    const southWest = map.containerPointToLatLng([point.x - radius, point.y + radius]);
+    const northEast = map.containerPointToLatLng([point.x + radius, point.y - radius]);
+    return L.latLngBounds(southWest, northEast);
+  }
+
+  function updateTileBounds() {
+    if (!marker) return;
+    const bounds = getLensBounds();
+    [velocityLayer, ccLayer].filter(Boolean).forEach(layer => {
+      layer.options.bounds = bounds;
+      layer.redraw();
+    });
+  }
+
+  function setStatus(message) {
+    status.textContent = message;
+  }
+
+  async function getIemJson(params) {
+    const url = new URL('https://mesonet.agron.iastate.edu/json/radar.py');
+    Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`IEM returned HTTP ${response.status}`);
+      return await response.json();
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
+  function makeProductLayer(site, product, pane, opacity, label) {
+    const url = `https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/ridge::${site}-${product}-0/{z}/{x}/{y}.png`;
+    const layer = L.tileLayer(url, {
+      attribution: `${label}: Iowa Environmental Mesonet`,
+      bounds: getLensBounds(),
+      opacity,
+      pane
+    });
+    layer.once('tileerror', () => {
+      if (active && radarId === site) {
+        setStatus(`HRHDRR ${label.toLowerCase()} tiles are unavailable for ${site}.`);
+      }
+    });
+    return layer;
+  }
+
+  function showProducts(site) {
+    if (radarId !== site || !velocityLayer || !ccLayer) {
+      velocityLayer?.remove();
+      ccLayer?.remove();
+      radarId = site;
+      velocityLayer = makeProductLayer(site, 'N0U', 'hrhdrrVelocityPane', 0.78, 'Base velocity');
+      ccLayer = makeProductLayer(site, 'N0C', 'hrhdrrCcPane', 0.38, 'Correlation coefficient');
+    }
+    velocityLayer.addTo(map);
+    ccLayer.addTo(map);
+    updateTileBounds();
+    setMask();
+    setStatus(`HRHDRR showing ${site}: base velocity with correlation coefficient at 38% opacity. Drag the lens to move it.`);
+  }
+
+  async function findRadar(latlng) {
+    const sequence = ++lookupSequence;
+    setMask(false);
+    setStatus('Finding the nearest NEXRAD site with both HRHDRR products…');
+
+    try {
+      const start = `${new Date().toISOString().slice(0, 16)}Z`;
+      const available = await getIemJson({
+        operation: 'available',
+        lat: latlng.lat.toFixed(4),
+        lon: latlng.lng.toFixed(4),
+        start
+      });
+      if (sequence !== lookupSequence || !active) return;
+
+      const sites = (available.radars || []).filter(site =>
+        site.type === 'NEXRAD' && /^[A-Z0-9]{3}$/.test(site.id || '')
+      );
+      for (const site of sites) {
+        const catalog = await getIemJson({
+          operation: 'products',
+          radar: site.id,
+          start
+        });
+        if (sequence !== lookupSequence || !active) return;
+        const products = new Set((catalog.products || []).map(product => String(product.id).toUpperCase()));
+        if (products.has('N0U') && products.has('N0C')) {
+          showProducts(site.id);
+          return;
+        }
+      }
+      throw new Error('No nearby NEXRAD site has both base velocity (N0U) and correlation coefficient (N0C) available.');
+    } catch (error) {
+      if (sequence !== lookupSequence || !active) return;
+      const reason = error.name === 'AbortError' ? 'IEM did not respond within 12 seconds.' : error.message;
+      setStatus(`HRHDRR radar lookup failed: ${reason}`);
+    }
+  }
+
+  function placeLens(event) {
+    if (!active) return;
+    map.off('click', placeLens);
+    map.getContainer().classList.remove('hrhdrr-placement');
+    if (!marker) {
+      marker = L.marker(event.latlng, {
+        alt: 'HRHDRR draggable radar magnifier',
+        draggable: true,
+        icon: L.divIcon({
+          className: 'hrhdrr-marker-icon',
+          html: '<span class="hrhdrr-glass" aria-hidden="true"></span>',
+          iconAnchor: [84, 84],
+          iconSize: [168, 168]
+        }),
+        title: 'Drag the HRHDRR magnifier to another location'
+      }).addTo(map);
+      marker.on('drag', () => setMask());
+      marker.on('dragend', () => {
+        updateTileBounds();
+        findRadar(marker.getLatLng());
+      });
+    } else {
+      marker.setLatLng(event.latlng).addTo(map);
+    }
+    setMask();
+    findRadar(marker.getLatLng());
+  }
+
+  function disable() {
+    active = false;
+    lookupSequence += 1;
+    map.off('click', placeLens);
+    map.getContainer().classList.remove('hrhdrr-placement');
+    marker?.remove();
+    velocityLayer?.remove();
+    ccLayer?.remove();
+    setMask(false);
+    toggle.setAttribute('aria-pressed', 'false');
+    setStatus('HRHDRR magnifier is off.');
+  }
+
+  toggle.addEventListener('click', () => {
+    if (active) {
+      disable();
+      return;
+    }
+    active = true;
+    toggle.setAttribute('aria-pressed', 'true');
+    if (marker) {
+      marker.addTo(map);
+      if (radarId && velocityLayer && ccLayer) {
+        showProducts(radarId);
+      } else {
+        findRadar(marker.getLatLng());
+      }
+      return;
+    }
+    map.getContainer().classList.add('hrhdrr-placement');
+    setStatus('Click the map to place the HRHDRR magnifier. Drag it to move.');
+    map.on('click', placeLens);
+  });
+
+  map.on('move zoom resize', () => setMask());
+  map.on('zoomend', updateTileBounds);
+  setMask(false);
 }
