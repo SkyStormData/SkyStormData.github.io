@@ -1,6 +1,8 @@
 function setupWeatherMapLayers(map, warnings) {
   map.createPane('radarPane');
   map.getPane('radarPane').style.zIndex = '350';
+  map.createPane('placesPane');
+  map.getPane('placesPane').style.zIndex = '390';
 
   const satellite = L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -9,8 +11,16 @@ function setupWeatherMapLayers(map, warnings) {
       maxZoom: 19
     }
   );
+  const places = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    {
+      attribution: 'Boundaries and place names © Esri',
+      maxZoom: 19,
+      pane: 'placesPane'
+    }
+  ).addTo(map);
   const satelliteOnly = L.layerGroup([satellite]);
-  const baseLayers = { 'Satellite only': satelliteOnly };
+  const baseLayers = { 'Satellite imagery': satelliteOnly };
 
   let liveRadar;
   try {
@@ -47,8 +57,11 @@ function setupWeatherMapLayers(map, warnings) {
 
   const initialLayer = liveRadar ? baseLayers['Satellite + live MRMS'] : satelliteOnly;
   initialLayer.addTo(map);
-  L.control.layers(baseLayers, { 'NWS warning polygons': warnings }, {
-    collapsed: false,
+  L.control.layers(baseLayers, {
+    'Borders and place names': places,
+    'NWS warning polygons': warnings
+  }, {
+    collapsed: true,
     position: 'topright'
   }).addTo(map);
 
