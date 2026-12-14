@@ -12,41 +12,9 @@
   flex-wrap: wrap;
 }
 
-.hrhdrr-product {
-  display: flex;
-  align-items: stretch;
-  gap: 4px;
-}
-
 .hrhdrr-product-toggle[aria-pressed="true"] {
   background: var(--navy);
   color: white;
-}
-
-.hrhdrr-readout {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  max-width: 180px;
-  padding: 4px 8px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: white;
-  font-size: 10px;
-  line-height: 1.25;
-}
-
-.hrhdrr-readout span {
-  color: var(--muted);
-}
-
-.hrhdrr-readout strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.hrhdrr-readout small {
-  color: var(--muted);
 }
 
 #radar:fullscreen {
@@ -76,10 +44,6 @@
 }
 
 @media (max-width: 650px) {
-  .hrhdrr-readout {
-    max-width: 145px;
-  }
-
   #radar:fullscreen .map-panel,
   #radar:fullscreen #map {
     height: 52vh;
