@@ -173,17 +173,3 @@ $('#stop').addEventListener('click', () => {
 $('#refresh').addEventListener('click', () => updateAlerts());
 updateAlerts();
 window.setInterval(() => updateAlerts(true), 60_000);
-
-$('#chatform').addEventListener('submit', event => {
-  event.preventDefault();
-  const question = $('#question');
-  const text = question.value.trim();
-  if (!text) return;
-  const userMessage = document.createElement('p');
-  userMessage.textContent = `You: ${text}`;
-  const reply = document.createElement('p');
-  reply.textContent = 'Chatty-01: I received your question. The secure AI service is not connected yet, so I cannot responsibly generate a live, location-specific answer. Please check NWS alerts and official local guidance.';
-  $('#messages').append(userMessage, reply);
-  question.value = '';
-  $('#hint').textContent = 'Secure AI backend required for live, source-grounded answers.';
-});

@@ -16,6 +16,7 @@
   <script defer src="warning-geometry.js"></script>
   <script defer src="location-alerts.js"></script>
   <script defer src="alerts.js"></script>
+  <script defer src="chatty-api.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -51,7 +52,7 @@
       <aside class="side-panel">
         <section class="card" aria-labelledby="alerts-title"><h2 id="alerts-title">Active NWS alerts</h2><div id="alerts" aria-live="polite">Loading alerts…</div></section>
         <section class="card" aria-labelledby="brief-title"><h2 id="brief-title">Chatty-01 briefing</h2><p id="brief">The latest National Weather Service alert briefing will appear here.</p><small>This is an automated summary, not a replacement for the complete official warning.</small></section>
-        <section class="card" aria-labelledby="chat-title"><h2 id="chat-title">Ask Chatty-01</h2><div id="messages" aria-live="polite"></div><form id="chatform"><label class="visually-hidden" for="question">Your question</label><input id="question" maxlength="500" placeholder="Ask a weather question" autocomplete="off"><button class="button primary" type="submit">Send</button></form><small id="hint">Secure AI backend required for live, source-grounded answers.</small></section>
+        <section class="card" aria-labelledby="chat-title"><h2 id="chat-title">Ask Chatty-01</h2><div id="messages" aria-live="polite"></div><form id="chatform"><label class="visually-hidden" for="question">Your question</label><input id="question" maxlength="500" placeholder="Ask about alerts or the forecast" autocomplete="off" required><button class="button primary" type="submit">Send</button></form><small id="hint">Chatty will use the AI service when configured, or fall back to official NWS feeds.</small></section>
       </aside>
     </section>
     <p class="disclaimer">For immediate danger, call local emergency services. SkyStorm Data does not issue official warnings.</p>

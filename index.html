@@ -24,7 +24,7 @@
     <section class="chatty" id="chatty" aria-labelledby="chatty-title">
       <div class="portrait"><img src="assets/chatty-01.png" alt="Chatty-01 weather presenter" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><div class="placeholder" aria-hidden="true">CHATTY-01<small>SKYSTORM DATA WEATHER BOT</small></div></div>
       <div class="inside"><div class="between"><div><p class="eyebrow">YOUR WEATHER DESK COMPANION</p><h2 id="chatty-title">Chatty-01</h2></div><i id="eyes" role="img" aria-label="Monitoring status"></i></div>
-        <p id="brief">Hey there! I'm Chatty. Ask me about a location, active warnings or the Storm Prediction Center outlook.</p>
+        <p id="brief">Hey there! Ask me about current alerts, the Paoli-area forecast or official SPC outlooks.</p>
         <div class="actions"><button class="btn" id="speak" type="button">▶ Hear Chatty</button><button class="btn secondary" id="stop" type="button">■ Stop</button><label for="voice">Voice <select id="voice"><option value="auto">Best available voice</option></select></label></div>
         <small>Audio is optional. Press play when you want to hear me.</small>
       </div>
@@ -61,7 +61,20 @@
     <p class="muted attribution">Use the map layers button to open or close map options. Borders and place names are on by default. Choose live MRMS or HRRR forecast reflectivity; HRRR is model output, not observed radar. Satellite tiles © Esri; weather data from NOAA and the Iowa Environmental Mesonet.</p>
   </section>
   <section class="wrap section" id="spc" aria-labelledby="spc-title"><p class="eyebrow">STORM PREDICTION CENTER</p><h2 id="spc-title">SPC convective outlook</h2><div class="twocol"><article class="panel"><h3>Official outlook products</h3><p>Review the official categorical, tornado, wind and hail outlooks, including valid dates and legends. This page links to SPC products rather than estimating or reproducing risk values.</p><a href="https://www.spc.noaa.gov/products/outlook/" target="_blank" rel="noopener noreferrer">Open official SPC outlooks ↗</a></article><article class="panel"><h3>Chatty's SPC briefing</h3><p id="spcbrief">I'll summarize official outlook information when a verified SPC feed is connected. No guessed percentages.</p><button class="btn" id="readspc" type="button">▶ Read briefing</button></article></div></section>
-  <section class="wrap section" id="ask" aria-labelledby="ask-title"><p class="eyebrow">ASK THE WEATHER BOT</p><h2 id="ask-title">Chat with Chatty</h2><p class="muted">Ask about a city, county or region. Live AI answers require the secure server connection.</p><div class="panel chatbox"><div id="messages" aria-live="polite"><p><b>Chatty-01:</b> Which area are we checking? Ask about warnings, expected conditions or the SPC outlook.</p></div><form id="chatform"><label class="visually-hidden" for="question">Your weather question</label><input id="question" placeholder="Ask about Paoli, Orange County, Louisville…" maxlength="500" required><button class="btn" type="submit">Ask Chatty</button></form><small id="hint">Chat interface ready. Secure AI backend not connected yet.</small></div></section>
+  <section class="wrap section" id="ask" aria-labelledby="ask-title">
+    <p class="eyebrow">ASK THE WEATHER BOT</p>
+    <h2 id="ask-title">Chat with Chatty</h2>
+    <p class="muted">Ask about active alerts, the Paoli-area forecast or SPC outlooks. Chatty uses official feeds when the AI service is unavailable.</p>
+    <div class="panel chatbox">
+      <div id="messages" aria-live="polite"><p><b>Chatty-01:</b> Ask me about active warnings, the local forecast or the official SPC outlook.</p></div>
+      <form id="chatform">
+        <label class="visually-hidden" for="question">Your weather question</label>
+        <input id="question" placeholder="Ask about alerts, forecast or outlooks…" maxlength="500" required>
+        <button class="btn" type="submit">Ask Chatty</button>
+      </form>
+      <small id="hint">Chatty will use the AI service when configured, or fall back to official NWS feeds.</small>
+    </div>
+  </section>
   <section class="wrap about" id="about"><div><p class="eyebrow">INDEPENDENT WEATHER RESEARCH</p><h2>Clarity first. Data always.</h2></div><p>SkyStorm Data Atmospheric Awareness, Research &amp; Media LLC brings together atmospheric discussion, field observations, research and weather media. We communicate what the data support and what remains uncertain.</p></section>
 </main>
 <footer>SKYSTORM DATA • Weather discussions do not replace official warnings or emergency instructions. <a href="alerts.html">Open alerts dashboard</a></footer>
