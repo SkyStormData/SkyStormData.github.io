@@ -1,0 +1,16 @@
+body {
+  background-image:
+    linear-gradient(rgba(244, 247, 251, 0.76), rgba(244, 247, 251, 0.76)),
+    url("logo_original.png");
+  background-position: center, center center;
+  background-repeat: no-repeat;
+  background-size: cover, 100vw auto;
+  background-attachment: fixed;
+}
+
+@media (max-width: 650px) {
+  body {
+    background-size: cover, 100vw auto;
+    background-position: center, center center;
+  }
+}

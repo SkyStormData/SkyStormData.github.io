@@ -14,10 +14,6 @@ nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
 }));
 
 const map = L.map('map').setView([38.55, -86.3], 6);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '© OpenStreetMap contributors',
-  maxZoom: 18
-}).addTo(map);
 const warnings = L.geoJSON(null, {
   style: feature => ({
     color: /tornado/i.test(feature.properties?.event || '') ? '#c21f30' : '#d47b25',
@@ -37,10 +33,13 @@ const warnings = L.geoJSON(null, {
     layer.bindPopup(popup);
   }
 }).addTo(map);
+setupWeatherMapLayers(map, warnings);
 
 const areas = 'IN,KY,OH,IL,MO,WV,PA,TN,MS,MD,DE';
 let priorAlertIds = new Set();
 let requestInProgress = false;
+const warningLocationMonitor = createWarningLocationMonitor(message => say(message));
+const locationFollowing = setupLocationFollowing(map, warningLocationMonitor, message => say(message));
 
 function when(value) {
   if (!value) return 'Not specified';
@@ -120,8 +119,10 @@ async function updateAlerts(announce = false) {
     });
     if (!response.ok) throw new Error(`NWS feed response ${response.status}`);
     const data = await response.json();
-    const features = Array.isArray(data.features) ? data.features : [];
-    warnings.clearLayers().addData(data);
+    let features = Array.isArray(data.features) ? data.features : [];
+    features = await addMissingWarningGeometries(features);
+    locationFollowing.setWarnings(features);
+    warnings.clearLayers().addData({ ...data, features });
     $('#updated').textContent = `Checked ${new Date().toLocaleTimeString()}`;
     $('#ticker').textContent = features.length
       ? `${features.length} active NWS alert${features.length === 1 ? '' : 's'} in selected coverage states. Review affected counties and expiration times.`
@@ -168,17 +169,6 @@ async function updateAlerts(announce = false) {
 $('#refresh').addEventListener('click', () => updateAlerts());
 updateAlerts();
 window.setInterval(() => updateAlerts(true), 60_000);
-
-try {
-  if (L.esri?.imageMapLayer) {
-    L.esri.imageMapLayer({
-      url: 'https://mapservices.weather.noaa.gov/eventdriven/rest/services/radar/radar_base_reflectivity_time/ImageServer',
-      opacity: 0.7
-    }).addTo(map);
-  }
-} catch (error) {
-  console.warn('NOAA radar overlay is unavailable:', error);
-}
 
 $('#chatform').addEventListener('submit', event => {
   event.preventDefault();
